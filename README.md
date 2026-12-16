@@ -11,7 +11,7 @@ Use Node 22 and npm. Run `npm ci`, then `npm run dev -- -H 127.0.0.1`. Open http
 ## Optional Supabase
 
 1. Create a dedicated empty project. Run [setup.sql](setup.sql) once in SQL Editor. Check for 15 localities and 20 apartments. The script uses coordinates named lat and lon, a locality foreign key, derived counts and one JSON array per transit layer to avoid row pagination. RLS allows public reads. Only use sample data.
-2. Set SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in .env.local at the project root. Use the legacy JWT keys for these variables. Keep the service key server-only. Restart Next. Check the directory footer for Supabase.
+2. Set SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in .env.local at the project root. For the two key variables, use the project’s publishable and secret keys respectively. Legacy anon and service role JWTs also work. Keep the service key server-only. Restart Next. Check the directory footer for Supabase.
 3. Toggle a layer. A successful fresh Overpass response should upsert transit_pois. Types 0–3 follow the toolbar order. The server checks a 24-hour cache, coalesces concurrent requests and uses older data on failure. Local mode uses Next fetch caching and a per-tab memory cache. If live fetch fails without a database cache, the route checks the bundled OSM extract. Unavailable layers show a retry message.
 
 ## Future deployment

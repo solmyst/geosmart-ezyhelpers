@@ -6,7 +6,7 @@ export async function db(path: string, body?: unknown) {
   const res = await fetch(process.env.SUPABASE_URL + "/rest/v1/" + path, {
     headers: {
       apikey: key,
-      Authorization: "Bearer " + key,
+      ...(key.startsWith("sb_") ? {} : { Authorization: "Bearer " + key }),
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates",
     },
