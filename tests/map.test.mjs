@@ -43,6 +43,56 @@ for (const engine of [chromium, webkit]) {
         await page.waitForSelector("aside h2");
         assert.match(await page.locator("aside h2").first().innerText(), /7/);
         await page.locator(".reset").click();
+        await input.fill("Whitefield");
+        await input.press("Enter");
+        await page.getByText("Plan 3 nearby visits").click();
+        await page.waitForSelector(".visit b");
+        assert.equal(await page.locator(".stop").count(), 3);
+        await page.getByText("Copy plan").click();
+        await page.waitForFunction(() =>
+          document
+            .querySelector(".planner [role=status]")
+            ?.textContent.match(/copied|Select/),
+        );
+        for (let i = 0; i < 3; i++)
+          await page
+            .locator(".stop button[aria-label^=Remove]")
+            .first()
+            .click();
+        await input.fill("Whitefield");
+        await input.press("Enter");
+        await page.getByText("Show all", { exact: true }).click();
+        await page.waitForSelector(".house b");
+        assert.equal(await page.locator(".house").count(), 7);
+        for (const name of [
+          "Prestige Ozone",
+          "Prestige Lakeside Habitat",
+          "Adarsh Palm Meadows",
+        ]) {
+          await page
+            .getByRole("button", { name: "Add " + name, exact: true })
+            .click();
+        }
+        await page.locator(".planButton").click();
+        await page.waitForSelector(".visit b");
+        assert.equal(await page.locator(".visit").count(), 3);
+        await page.getByText("Optimize order").click();
+        assert.match(await page.locator(".stop").nth(1).innerText(), /Adarsh/);
+        await page
+          .getByRole("button", { name: "Move up Adarsh Palm Meadows" })
+          .click();
+        assert.match(await page.locator(".stop").first().innerText(), /Adarsh/);
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForFunction(
+          () =>
+            document.querySelector(".planButton strong")?.textContent === "3",
+        );
+        await page.locator(".planButton").click();
+        await page
+          .getByRole("button", { name: "Remove Prestige Ozone" })
+          .click();
+        assert.equal(await page.locator(".stop").count(), 2);
+        await page.locator(".reset").click();
         await page.route("**/api/transit?*", (route) =>
           route.fulfill({ status: 503, body: "" }),
         );

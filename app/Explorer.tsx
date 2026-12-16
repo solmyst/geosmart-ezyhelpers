@@ -1,6 +1,8 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
+import Planner from "./Planner";
+import { Route, Check, Scan, ArrowDownAZ } from "lucide-react";
 import L from "leaflet";
 import {
   MapPinned,
@@ -48,11 +50,22 @@ export default function Explorer({
   source: string;
 }) {
   const { localities, apartments } = data;
-  const homes = (l: Place) =>
-    apartments.filter((a) => a.locality === l.locality);
+  const grouped = useMemo(() => {
+    const index = new Map<string, Apt[]>();
+    for (const a of apartments) {
+      const list = index.get(a.locality) ?? [];
+      list.push(a);
+      index.set(a.locality, list);
+    }
+    return index;
+  }, [apartments]);
+  const homes = (l: Place) => grouped.get(l.locality) ?? [];
+  const swipe = useRef(0);
+  const [alpha, sort] = useState(false);
   const places = [...localities].sort(
     (a, b) =>
-      homes(b).length - homes(a).length || a.locality.localeCompare(b.locality),
+      (alpha ? 0 : homes(b).length - homes(a).length) ||
+      a.locality.localeCompare(b.locality),
   );
   const [map, setMap] = useState<L.Map | null>(null),
     [loc, select] = useState<Place>(),
@@ -72,7 +85,94 @@ export default function Explorer({
         .filter((p) => p !== loc && km(p, loc) <= radius)
         .sort((a, b) => km(a, loc) - km(b, loc))
     : [];
+  const [allPins, setAllPins] = useState(false);
+  const [planning, plan] = useState(false);
+  const [stops, save] = useState<Apt[]>([]);
+  useEffect(() => {
+    try {
+      const names = JSON.parse(localStorage.getItem("geosmart-stops") || "[]");
+      if (Array.isArray(names))
+        save(
+          [...new Set(names)]
+            .flatMap((n) => apartments.filter((a) => a.name === n))
+            .slice(0, 8),
+        );
+    } catch {}
+  }, [apartments]);
+  function update(next: Apt[]) {
+    save(next);
+    try {
+      localStorage.setItem(
+        "geosmart-stops",
+        JSON.stringify(next.map((s) => s.name)),
+      );
+    } catch {
+      warn("Storage unavailable. Plan kept for this session.");
+    }
+  }
+  function fit(points: Coord[]) {
+    if (!points.length) return;
+    map?.fitBounds(points.map(pos), {
+      paddingTopLeft: [45, 65],
+      paddingBottomRight: [65, mobile() ? innerHeight * 0.41 + 25 : 55],
+      maxZoom: 16,
+      animate: false,
+    });
+  }
+  useEffect(() => {
+    if (!planning || !map) return;
+    const group = L.layerGroup().addTo(map);
+    if (stops.length) {
+      fit(stops);
+      L.polyline(stops.map(pos), {
+        color: "#087b71",
+        weight: 4,
+        dashArray: "7 7",
+        interactive: false,
+      }).addTo(group);
+      stops.forEach((a, i) => {
+        const marker = L.marker(pos(a), {
+          zIndexOffset: 3000,
+          title: a.name,
+          icon: L.divIcon({
+            className: "symbol visit",
+            html: "<b>" + (i + 1) + "</b>",
+            iconSize: [0, 0],
+          }),
+        }).addTo(group);
+        marker
+          .getElement()
+          ?.setAttribute("aria-label", "Stop " + (i + 1) + " " + a.name);
+        marker.bindTooltip(safe(a.name)).on("click", () => openApt(a));
+        marker.getElement()!.onkeydown = (e) => {
+          if (e.key === "Enter") openApt(a);
+        };
+      });
+    }
+    return () => {
+      group.remove();
+    };
+  }, [planning, map, stops]);
+  const suggestions =
+    loc && !stops.length
+      ? homes(loc)
+          .filter((a) => km(a, loc) <= radius)
+          .sort((a, b) => km(a, loc) - km(b, loc))
+          .slice(0, 3)
+      : [];
+  function viewPlan() {
+    setAllPins(false);
+    plan(true);
+    show(true);
+    select(undefined);
+    pick(undefined);
+    map?.closePopup();
+    query("");
+    warn("");
+  }
   function focus(l: Place, a?: Apt) {
+    setAllPins(false);
+    plan(false);
     select(l);
     refresh((v) => v + 1);
     pick(a);
@@ -96,6 +196,9 @@ export default function Explorer({
     );
   }
   function home() {
+    setAllPins(false);
+    plan(false);
+    sort(false);
     Object.values(requests.current).forEach((c) => c.abort());
     requests.current = {};
     setBusy([]);
@@ -174,6 +277,7 @@ export default function Explorer({
         if (click) marker.on("click", click);
         return marker;
       }
+      if (planning && stops.length) return;
       if (loc)
         L.circle(pos(loc), {
           radius: radius * 1000,
@@ -194,7 +298,7 @@ export default function Explorer({
         if (group) group.push(p);
         else groups.push([p]);
       }
-      for (const group of groups) {
+      for (const group of allPins ? [] : groups) {
         const p = group[0];
         if (group.length > 1) {
           const count = group.reduce((total, l) => total + homes(l).length, 0);
@@ -231,9 +335,10 @@ export default function Explorer({
         marker.bindTooltip(safe(label), { direction: "top", offset: [0, -16] });
         if (p === loc) marker.setZIndexOffset(900);
       }
-      if (z >= 16 || apt)
+      if (z >= 16 || apt || allPins)
         for (const a of apartments) {
-          if (z < 16 && a !== apt) continue;
+          if (allPins ? a.locality !== loc?.locality : z < 16 && a !== apt)
+            continue;
           const marker = pin(a, a.name, "<b>▥</b>", "house", () => openApt(a));
           if (a === apt) {
             marker.setZIndexOffset(1500);
@@ -259,10 +364,11 @@ export default function Explorer({
       map.off("zoomend", draw);
       g.remove();
     };
-  }, [map, loc, apt, revision]);
+  }, [map, loc, apt, revision, planning, stops.length, allPins]);
   useEffect(() => {
     if (!map) return;
     const group = L.layerGroup().addTo(map);
+    let open: L.Popup | undefined;
     function render() {
       group.clearLayers();
       const box = map!.getBounds().pad(0.1);
@@ -294,25 +400,48 @@ export default function Explorer({
             }),
           }).addTo(group);
           marker.getElement()?.setAttribute("aria-label", label);
-          marker.bindPopup(
-            safe(label) +
-              (loc
-                ? "<br>" +
-                  km(p, loc).toFixed(2) +
-                  " km from " +
-                  safe(loc.locality) +
-                  " centre"
-                : ""),
-          );
+          marker.setZIndexOffset(-1000);
+          function showStop() {
+            const popup = L.popup({
+              offset: [0, -10],
+              autoPanPaddingTopLeft: [16, 60],
+              autoPanPaddingBottomRight: [
+                14,
+                mobile() && sheet ? innerHeight * 0.41 + 10 : 20,
+              ],
+            })
+              .setLatLng(pos(p))
+              .setContent(
+                safe(label) +
+                  (loc
+                    ? "<br>" +
+                      km(p, loc).toFixed(2) +
+                      " km from " +
+                      safe(loc.locality) +
+                      " centre"
+                    : ""),
+              )
+              .openOn(map!);
+            open = popup;
+          }
+          marker.on("click", showStop);
+          marker.getElement()!.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              showStop();
+            }
+          };
         }
     }
     render();
     map.on("moveend", render);
     return () => {
       map.off("moveend", render);
+      open?.remove();
       group.remove();
     };
-  }, [active, busy, loc, map]);
+  }, [active, busy, loc, map, sheet]);
   const matches = [...apartments, ...places].filter((p) =>
     ("name" in p ? p.name : p.locality)
       .toLowerCase()
@@ -351,11 +480,36 @@ export default function Explorer({
             if ((e.target as Element).closest("button")) e.preventDefault();
           }}
           onKeyDown={(e) => {
-            if (e.key === "Escape") query("");
+            if (e.key === "Escape") {
+              query("");
+              document
+                .querySelector<HTMLInputElement>(".search input")
+                ?.focus();
+            }
+            if (
+              (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+              (e.target as Element).closest(".results")
+            ) {
+              e.preventDefault();
+              const buttons = Array.from(
+                document.querySelectorAll<HTMLButtonElement>(".results button"),
+              );
+              const index =
+                buttons.indexOf(e.target as HTMLButtonElement) +
+                (e.key === "ArrowDown" ? 1 : -1);
+              if (index < 0)
+                document
+                  .querySelector<HTMLInputElement>(".search input")
+                  ?.focus();
+              else buttons[index]?.focus();
+            }
           }}
         >
           <Search size={19} />
           <input
+            type="text"
+            autoComplete="off"
+            enterKeyHint="search"
             placeholder="Search apartments or localities"
             aria-label="Search apartments or localities"
             value={q}
@@ -423,89 +577,191 @@ export default function Explorer({
         </nav>
       </header>
       <section className="flex flex-1 min-h-0 relative">
-        <aside key={loc?.locality} className={sheet ? "opened" : ""}>
-          <div className="intro">
-            {loc ? (
-              <>
-                <button
-                  className="flex gap-2 items-center text-blue-700 mb-3"
-                  onClick={home}
-                >
-                  <ArrowLeft size={16} />
-                  All localities
-                </button>
-                <h1>{loc.locality}</h1>
-                <p>{zoom >= 13 ? loc.pincode + " · " : ""}Bangalore</p>
-              </>
-            ) : (
-              <>
-                <div className="eyebrow">
-                  <MapPin size={14} /> BANGALORE
-                </div>
-                <h1>Localities</h1>
-                <p>
-                  {places.length} localities · {apartments.length} apartments
-                </p>
-              </>
-            )}
-            <button
-              className="dismiss"
-              aria-label="Hide list"
-              onClick={() => show(false)}
-            >
-              <X />
-            </button>
-          </div>
-          {loc ? (
+        <aside
+          onTouchStart={(e) => {
+            swipe.current =
+              e.currentTarget.scrollTop <= 0 ? e.touches[0].clientY : 0;
+          }}
+          onTouchEnd={(e) => {
+            if (
+              swipe.current &&
+              e.changedTouches[0].clientY - swipe.current > 85
+            )
+              show(false);
+          }}
+          key={planning ? "plan" : loc?.locality}
+          className={sheet ? "opened" : ""}
+        >
+          {planning ? (
             <>
-              <h2>Apartments ({homes(loc).length})</h2>
-              {homes(loc).map((a) => (
-                <button
-                  key={a.name}
-                  className={"row " + (apt === a ? "current" : "")}
-                  onClick={() => focus(loc, a)}
-                >
-                  <Building2 />
-                  {a.name}
-                  <ChevronRight />
-                </button>
-              ))}
-              {!homes(loc).length && (
-                <p className="px-5 pb-4">No apartments in this sample.</p>
-              )}
-              <h2>Nearby · within {radius} km</h2>
-              {near.map((p) => (
-                <button
-                  className="row"
-                  key={p.locality}
-                  onClick={() => focus(p)}
-                >
-                  <em />
-                  {p.locality}
-                  <small className="ml-auto">{km(loc, p).toFixed(1)} km</small>
-                </button>
-              ))}
-              {!near.length && (
-                <p className="px-5">No nearby localities in this sample.</p>
-              )}
+              <button
+                className="dismiss"
+                aria-label="Hide plan"
+                onClick={() => show(false)}
+              >
+                <X />
+              </button>
+              <Planner
+                stops={stops}
+                update={update}
+                browse={() => {
+                  home();
+                  show(true);
+                }}
+                inspect={openApt}
+              />
             </>
           ) : (
             <>
-              <h2>
-                Locality <span className="float-right">Apartments</span>
-              </h2>
-              {places.map((p) => (
+              <div className="intro">
+                {loc ? (
+                  <>
+                    <button
+                      className="flex gap-2 items-center text-blue-700 mb-3"
+                      onClick={() => {
+                        home();
+                        show(true);
+                      }}
+                    >
+                      <ArrowLeft size={16} />
+                      All localities
+                    </button>
+                    <h1>{loc.locality}</h1>
+                    <p>{zoom >= 13 ? loc.pincode + " · " : ""}Bangalore</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="eyebrow">
+                      <MapPin size={14} /> BANGALORE
+                    </div>
+                    <h1>Localities</h1>
+                    <p>
+                      {places.length} localities · {apartments.length}{" "}
+                      apartments
+                    </p>
+                  </>
+                )}
                 <button
-                  key={p.locality}
-                  className="row"
-                  onClick={() => focus(p)}
+                  className="dismiss"
+                  aria-label="Hide list"
+                  onClick={() => show(false)}
                 >
-                  <MapPin />
-                  {p.locality}
-                  <strong>{homes(p).length}</strong>
-                  <ChevronRight />
+                  <X />
                 </button>
-              ))}
+              </div>
+              {loc ? (
+                <>
+                  <div className="dept">
+                    <h2>Apartments ({homes(loc).length})</h2>
+                    {homes(loc).length > 0 && (
+                      <button
+                        onClick={() => {
+                          pick(undefined);
+                          setAllPins(true);
+                          fit(homes(loc));
+                        }}
+                      >
+                        <Scan size={15} />
+                        Show all
+                      </button>
+                    )}
+                  </div>
+                  {suggestions.length === 3 && (
+                    <button
+                      className="suggest"
+                      onClick={() => {
+                        update(suggestions);
+                        viewPlan();
+                      }}
+                    >
+                      <Route size={18} />
+                      <div>
+                        Plan 3 nearby visits
+                        <small>Closest to {loc.locality} centre</small>
+                      </div>
+                      <ChevronRight size={17} />
+                    </button>
+                  )}
+                  {stops.length === 8 && (
+                    <p className="px-5 py-2">
+                      Plan full. Remove a stop to add another.
+                    </p>
+                  )}
+                  {homes(loc).map((a) => (
+                    <div className="building" key={a.name}>
+                      <button
+                        className={"row " + (apt === a ? "current" : "")}
+                        onClick={() => focus(loc, a)}
+                      >
+                        <Building2 />
+                        {a.name}
+                      </button>
+                      <button
+                        className="add"
+                        aria-label={
+                          (stops.includes(a) ? "Remove " : "Add ") + a.name
+                        }
+                        disabled={stops.length === 8 && !stops.includes(a)}
+                        aria-pressed={stops.includes(a)}
+                        onClick={() =>
+                          update(
+                            stops.includes(a)
+                              ? stops.filter((s) => s !== a)
+                              : [...stops, a],
+                          )
+                        }
+                      >
+                        {stops.includes(a) ? <Check /> : <Plus />}
+                      </button>
+                    </div>
+                  ))}
+                  {!homes(loc).length && (
+                    <p className="px-5 pb-4">No apartments in this sample.</p>
+                  )}
+                  <h2>Nearby · within {radius} km</h2>
+                  {near.map((p) => (
+                    <button
+                      className="row"
+                      key={p.locality}
+                      onClick={() => focus(p)}
+                    >
+                      <em />
+                      {p.locality}
+                      <small className="ml-auto">
+                        {km(loc, p).toFixed(1)} km
+                      </small>
+                    </button>
+                  ))}
+                  {!near.length && (
+                    <p className="px-5">No nearby localities in this sample.</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="dept">
+                    <button onClick={() => sort(!alpha)}>
+                      <ArrowDownAZ size={16} />
+                      {alpha ? "A to Z" : "Most apartments"}
+                    </button>
+                    <button onClick={() => fit(places)}>
+                      <Scan size={16} />
+                      Fit all
+                    </button>
+                  </div>
+                  {places.map((p) => (
+                    <button
+                      key={p.locality}
+                      className="row"
+                      onClick={() => focus(p)}
+                    >
+                      <MapPin />
+                      {p.locality}
+                      <strong>{homes(p).length}</strong>
+                      <ChevronRight />
+                    </button>
+                  ))}
+                </>
+              )}
             </>
           )}
           <footer>{source}</footer>
@@ -525,6 +781,19 @@ export default function Explorer({
               attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             />
           </MapContainer>
+          <button
+            className={"planButton " + (planning ? "inPlan" : "")}
+            onClick={() => {
+              if (planning && (!mobile() || sheet)) {
+                home();
+                show(true);
+              } else viewPlan();
+            }}
+          >
+            <Route size={18} />
+            {planning && (!mobile() || sheet) ? "Explore map" : "Visit plan"}
+            <strong>{stops.length}</strong>
+          </button>
           <div className="controls">
             <button aria-label="Zoom in" onClick={() => map?.zoomIn()}>
               <Plus />
@@ -533,17 +802,19 @@ export default function Explorer({
               <Minus />
             </button>
           </div>
-          <div className="legend">
-            <b />
-            Apartments{" "}
-            {loc && (
-              <>
-                <em />
-                Nearby
-              </>
-            )}
-          </div>
-          {!sheet && (
+          {!planning && (
+            <div className="legend">
+              <b />
+              Apartments{" "}
+              {loc && (
+                <>
+                  <em />
+                  Nearby
+                </>
+              )}
+            </div>
+          )}
+          {!sheet && !planning && (
             <button className="list" onClick={() => show(true)}>
               <List size={18} />
               {loc?.locality || "Localities"}

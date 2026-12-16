@@ -18,10 +18,20 @@ Use Leaflet's spherical distance between representative points and include the 3
 
 Keep supplied locality assignments even where a pin is distant from its assigned centre. For example, Prestige Lakeside Habitat counts toward Whitefield. Reassigning automatically could move a record to the wrong team. Confirm outliers with a data owner in a real sprint.
 
-No helper data, live-in logic, route optimisation, real-time arrivals or login. Direct access works for a sample demo. Require authentication and access review before introducing private records.
+No helper data, live-in logic, road routing, real-time arrivals or login. Direct access works for a sample demo. Require authentication and access review before introducing private records.
 
 ## Pilot and scale
 
 Observe five callers and five field agents locating an address and choosing a second area. Target at least nine of ten completing both tasks unaided within a minute. Record time and incorrect locality choices separately. Review incorrect choices before expanding coverage.
 
 At 10× volume, index apartments by locality once, paginate search on the server with an indexed name query, and request transit points by viewport. Move proximity queries to a spatial index if measured latency warrants it. In a real sprint, validate pins first, then test road travel estimates against actual trips.
+
+## Field pilot extension
+
+The field decision continues after a locality is chosen. Which buildings should I cover before lunch? A quick plan selects the three nearest listed buildings inside the 3.5 km radius, excluding distant records from automatic selection. An agent can still add any listed apartment manually.
+
+Keep the first appointment fixed. Compare up to 7! = 5,040 orders for the remaining seven stops, abandoning any partial path already as long as the best result. Minimise the open path without returning to the origin. Eight stops keep the calculation bounded on a phone. Straight segments show visit order and omit traffic, access gates and road restrictions. The pilot now supports ordering a shortlist. Road routing remains outside scope.
+
+Store only apartment names in local browser storage. Never store helper or customer details. Reset clears the active view while preserving a field agent’s work. Individual removal lets agents clear their plan on a shared device.
+
+For a field trial, time five agents creating a three-stop plan with and without the shortcut. Target a median below 30 seconds and check whether any agent interprets the estimate as driving distance. Revisit the labels before a wider rollout if that happens.

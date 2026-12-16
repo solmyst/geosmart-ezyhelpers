@@ -359,3 +359,280 @@ em {
 .symbol:focus-visible b {
   outline: 3px solid #172e4b;
 }
+.planButton,
+.dept,
+.dept button,
+.building,
+.add,
+.actions,
+.actions button,
+.browse,
+.stop,
+.stop > div,
+.stop button {
+  display: flex;
+  align-items: center;
+}
+.planButton {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 1050;
+  background: #102f4d;
+  color: white;
+  box-shadow: 0 4px 14px #17365333;
+  border-radius: 12px;
+  padding: 11px 14px;
+  gap: 10px;
+  font-weight: 600;
+}
+.planButton strong {
+  background: white;
+  color: #163859;
+  font-size: 12px;
+  min-width: 22px;
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+.inPlan,
+.visit b,
+.browse {
+  background: #087b71;
+  color: white;
+}
+.visit b {
+  width: 34px;
+  height: 34px;
+}
+.dept {
+  justify-content: space-between;
+  padding: 0 14px;
+  background: #f3f7fc;
+  border-block: 1px solid #e4ebf5;
+}
+.dept h2 {
+  padding: 12px 4px;
+}
+.dept button {
+  gap: 6px;
+  padding: 13px 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #244e88;
+}
+.dept button:hover,
+.stop button:hover {
+  color: #1558cf;
+}
+.building {
+  padding-right: 14px;
+  border-bottom: 1px solid #e7eef4;
+}
+.building .row {
+  border: 0;
+}
+.add,
+.stop > div button {
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  border-radius: 10px;
+  color: #205de1;
+  background: #edf4ff;
+  flex: none;
+}
+.add svg,
+.stop svg {
+  width: 17px;
+}
+.add[aria-pressed="true"] {
+  color: white;
+  background: #087b71;
+}
+button:disabled {
+  opacity: 0.38;
+}
+.planner .intro {
+  padding-bottom: 12px;
+}
+.planner > p {
+  padding: 4px 18px 12px;
+  font-size: 12px;
+}
+.planner textarea {
+  width: 90%;
+  margin: 0 5%;
+}
+.actions {
+  gap: 8px;
+  padding: 4px 16px 9px;
+}
+.actions button,
+.browse {
+  font-size: 13px;
+  gap: 6px;
+  font-weight: 600;
+  padding: 12px 10px;
+  border-radius: 10px;
+}
+.actions button {
+  color: #04695f;
+  background: #e4f6f1;
+}
+.stop {
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px solid #e2eaf3;
+  padding: 9px 10px 9px 16px;
+}
+.stop > button {
+  gap: 10px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 46px;
+}
+.stop strong {
+  border-radius: 50%;
+  background: #087b71;
+  color: white;
+  min-width: 25px;
+  line-height: 25px;
+  text-align: center;
+}
+.stop small {
+  font-size: 11px;
+  margin-top: 4px;
+}
+.stop > div button {
+  width: 32px;
+  background: none;
+  color: #385372;
+}
+.stop > div button:last-child {
+  color: #ae3142;
+}
+.browse {
+  margin: 12px auto;
+  justify-content: center;
+  width: 90%;
+}
+aside {
+  width: 338px;
+}
+aside .intro {
+  background: linear-gradient(115deg, #fff 25%, #edf5ff);
+}
+aside .row:hover svg {
+  color: #205de1;
+}
+aside .row strong {
+  background: #eaf2ff;
+  color: #1b539f;
+}
+aside footer {
+  border-top: 1px solid #e1e9f1;
+}
+aside footer:before {
+  content: "";
+  display: inline-block;
+  background: #0a8e77;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+button:focus-visible {
+  outline: 3px solid #2473ef;
+  outline-offset: -3px;
+}
+.leaflet-popup-content {
+  line-height: 1.7;
+  color: #19334d;
+  font:
+    14px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
+}
+.leaflet-popup-content strong {
+  font-size: 15px;
+}
+.toast {
+  top: 78px;
+}
+@media (max-width: 767px) {
+  aside {
+    width: 100%;
+  }
+  .planButton {
+    top: 10px;
+    left: 10px;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .dismiss {
+    z-index: 2;
+    background: white;
+    border-radius: 12px;
+  }
+  .planner .intro {
+    padding-top: 19px;
+  }
+  aside.opened {
+    box-shadow: 0 -6px 22px #1e375e21;
+  }
+  aside.opened:before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    width: 40px;
+    height: 4px;
+    background: #ccd7e3;
+    left: calc(50% - 20px);
+    border-radius: 4px;
+    z-index: 1;
+  }
+  .stop > div button {
+    width: 38px;
+  }
+}
+.row svg:only-child {
+  margin-left: 0;
+  width: 17px;
+}
+.suggest {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  color: #056859;
+  font-weight: 650;
+  background: #e5f6f0;
+  border-radius: 12px;
+  padding: 12px;
+  width: calc(100% - 28px);
+  margin: 12px 14px 4px;
+}
+.suggest small {
+  color: #30675d;
+  font-size: 12px;
+}
+.suggest svg:last-child {
+  margin-left: auto;
+}
+aside {
+  overscroll-behavior: contain;
+}
+@media (max-height: 600px) and (max-width: 767px) {
+  aside.opened {
+    height: 37dvh;
+  }
+  .planButton {
+    padding: 6px 9px;
+  }
+  .leaflet-popup-content {
+    font-size: 12px;
+    margin: 6px 20px 6px 10px;
+  }
+}
