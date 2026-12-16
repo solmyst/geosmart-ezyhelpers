@@ -1,0 +1,246 @@
+{
+  "localities": [
+    {
+      "locality": "Koramangala",
+      "pincode": "560034",
+      "district": "Bangalore Urban",
+      "lat": 12.9352,
+      "lon": 77.6245,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Indiranagar",
+      "pincode": "560038",
+      "district": "Bangalore Urban",
+      "lat": 12.9784,
+      "lon": 77.6408,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "HSR Layout",
+      "pincode": "560102",
+      "district": "Bangalore Urban",
+      "lat": 12.9121,
+      "lon": 77.6389,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "BTM Layout",
+      "pincode": "560076",
+      "district": "Bangalore Urban",
+      "lat": 12.9166,
+      "lon": 77.6101,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Whitefield",
+      "pincode": "560066",
+      "district": "Bangalore Urban",
+      "lat": 12.9698,
+      "lon": 77.7427,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Marathahalli",
+      "pincode": "560037",
+      "district": "Bangalore Urban",
+      "lat": 12.9609,
+      "lon": 77.7045,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Bellandur",
+      "pincode": "560103",
+      "district": "Bangalore Urban",
+      "lat": 12.9296,
+      "lon": 77.6839,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Electronics City",
+      "pincode": "560100",
+      "district": "Bangalore Urban",
+      "lat": 12.848,
+      "lon": 77.6551,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "JP Nagar",
+      "pincode": "560078",
+      "district": "Bangalore Urban",
+      "lat": 12.9063,
+      "lon": 77.5857,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Yelahanka",
+      "pincode": "560064",
+      "district": "Bangalore Urban",
+      "lat": 13.1007,
+      "lon": 77.5963,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Mahadevapura",
+      "pincode": "560048",
+      "district": "Bangalore Urban",
+      "lat": 12.9927,
+      "lon": 77.7031,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Sarjapur Road",
+      "pincode": "560034",
+      "district": "Bangalore Urban",
+      "lat": 12.9088,
+      "lon": 77.6757,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Kalyananagar",
+      "pincode": "560043",
+      "district": "Bangalore Urban",
+      "lat": 13.0279,
+      "lon": 77.6513,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Bannerghatta Road",
+      "pincode": "560076",
+      "district": "Bangalore Urban",
+      "lat": 12.8868,
+      "lon": 77.6057,
+      "state": "Karnataka"
+    },
+    {
+      "locality": "Kasavanahalli",
+      "pincode": "560035",
+      "district": "Bangalore Urban",
+      "lat": 12.9048,
+      "lon": 77.6821,
+      "state": "Karnataka"
+    }
+  ],
+  "apartments": [
+    {
+      "name": "Prestige Ozone",
+      "locality": "Whitefield",
+      "lat": 12.9598,
+      "lon": 77.7479
+    },
+    {
+      "name": "Sobha Dream Acres",
+      "locality": "Bellandur",
+      "lat": 12.9391,
+      "lon": 77.7377
+    },
+    {
+      "name": "Embassy Pristine",
+      "locality": "Bellandur",
+      "lat": 12.921,
+      "lon": 77.677
+    },
+    {
+      "name": "Salarpuria Sanctity",
+      "locality": "Marathahalli",
+      "lat": 12.911,
+      "lon": 77.6818
+    },
+    {
+      "name": "Prestige Shantiniketan",
+      "locality": "Whitefield",
+      "lat": 12.9889,
+      "lon": 77.7291
+    },
+    {
+      "name": "Akme Harmony",
+      "locality": "Bellandur",
+      "lat": 12.9229,
+      "lon": 77.6707
+    },
+    {
+      "name": "GR One And Only",
+      "locality": "Kasavanahalli",
+      "lat": 12.89,
+      "lon": 77.6765
+    },
+    {
+      "name": "L&T South City",
+      "locality": "Bannerghatta Road",
+      "lat": 12.887,
+      "lon": 77.596
+    },
+    {
+      "name": "Adarsh Palm Meadows",
+      "locality": "Whitefield",
+      "lat": 12.9627,
+      "lon": 77.7394
+    },
+    {
+      "name": "Godrej Air",
+      "locality": "Whitefield",
+      "lat": 12.9875,
+      "lon": 77.7117
+    },
+    {
+      "name": "Prestige Kingfisher Towers",
+      "locality": "Koramangala",
+      "lat": 12.9726,
+      "lon": 77.5963
+    },
+    {
+      "name": "Prestige Lakeside Habitat",
+      "locality": "Whitefield",
+      "lat": 12.898,
+      "lon": 77.737
+    },
+    {
+      "name": "Keerthi Signature",
+      "locality": "Whitefield",
+      "lat": 12.975,
+      "lon": 77.725
+    },
+    {
+      "name": "Prestige White Meadows",
+      "locality": "Whitefield",
+      "lat": 12.9749,
+      "lon": 77.7508
+    },
+    {
+      "name": "DNR Springleaf",
+      "locality": "Koramangala",
+      "lat": 12.932,
+      "lon": 77.634
+    },
+    {
+      "name": "Greenwood Regency",
+      "locality": "Mahadevapura",
+      "lat": 12.9719,
+      "lon": 77.6594
+    },
+    {
+      "name": "Purva Skydale",
+      "locality": "Bellandur",
+      "lat": 12.8939,
+      "lon": 77.6623
+    },
+    {
+      "name": "Nagarjuna Green Ridge",
+      "locality": "Sarjapur Road",
+      "lat": 12.9155,
+      "lon": 77.6388
+    },
+    {
+      "name": "SMR Vinay Estate",
+      "locality": "Kalyananagar",
+      "lat": 13.0,
+      "lon": 77.64
+    },
+    {
+      "name": "Sumadhura Shikharam",
+      "locality": "Marathahalli",
+      "lat": 13.0153,
+      "lon": 77.7003
+    }
+  ]
+}
