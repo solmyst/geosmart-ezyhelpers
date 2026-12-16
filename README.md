@@ -27,3 +27,7 @@ OpenAI Codex assisted with extracting seed rows, implementing the map and cache,
 ## Repeatable checks
 
 With Google Chrome installed, run `npx playwright install webkit`, start the app, then run `npm test` in another terminal. To test another deployment use `TEST_URL=https://your-host npm test`. Tests exercise 1360 and 375 px layouts, touch selection, keyboard search, proximity, pincode visibility, reset and a simulated transit outage. WebKit emulation does not establish physical iPhone compatibility.
+
+## Verify the production database
+
+Scroll to the bottom of the directory and check for **Supabase**. **Sample fallback** means the cloud read failed. For this dataset, expect 15 localities and 20 apartments. A successful map load alone cannot confirm connectivity because the seed data is also bundled. Transit snapshots are stored by layer with a UTC timestamp and retain the supplied OSM coverage limits.
