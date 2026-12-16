@@ -228,7 +228,7 @@ export default function Explorer({
           p === loc ? "chosen" : near.includes(p) ? "near" : "",
           () => focus(p),
         );
-        marker.bindTooltip(label, { direction: "top", offset: [0, -16] });
+        marker.bindTooltip(safe(label), { direction: "top", offset: [0, -16] });
         if (p === loc) marker.setZIndexOffset(900);
       }
       if (z >= 16 || apt)
@@ -250,7 +250,7 @@ export default function Explorer({
                 { offset: [0, -12], autoPan: false },
               )
               .openPopup();
-          } else marker.bindTooltip(a.name);
+          } else marker.bindTooltip(safe(a.name));
         }
     }
     draw();
@@ -318,7 +318,19 @@ export default function Explorer({
       .toLowerCase()
       .includes(q.trim().toLowerCase()),
   );
+  useEffect(() => {
+    const dismiss = (e: Event) => {
+      if (!(e.target as Element).closest(".search")) query("");
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
   function choose(p: Apt | Place) {
+    document.querySelector<HTMLInputElement>(".search input")?.blur();
     if ("name" in p) openApt(p);
     else focus(p);
   }
@@ -335,8 +347,8 @@ export default function Explorer({
         </div>
         <div
           className="search flex items-center gap-2"
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) query("");
+          onMouseDown={(e) => {
+            if ((e.target as Element).closest("button")) e.preventDefault();
           }}
           onKeyDown={(e) => {
             if (e.key === "Escape") query("");
@@ -349,7 +361,8 @@ export default function Explorer({
             value={q}
             onChange={(e) => query(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && matches.length) choose(matches[0]);
+              if (e.key === "Enter" && q.trim() && matches.length)
+                choose(matches[0]);
               if (e.key === "ArrowDown") {
                 e.preventDefault();
                 document
@@ -508,7 +521,7 @@ export default function Explorer({
           >
             <TileLayer
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-              maxZoom={20}
+              maxZoom={19}
               attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             />
           </MapContainer>
