@@ -1,5 +1,7 @@
 # GeoSmart | EzyHelpers
 
+[Open the live prototype](https://geosmart-ezyhelpers-pi.vercel.app)
+
 A Bangalore sourcing map built with Next.js 14 App Router, strict TypeScript, React Leaflet, Leaflet and Tailwind 3. See [product decisions](PRD.md) and the [field guide](GUIDE.md).
 
 ## Run locally
