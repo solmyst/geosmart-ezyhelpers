@@ -15,14 +15,15 @@ const filters = [
   ["[amenity=taxi]"],
 ];
 type Point = { lat: number; lon: number; name: string };
-const pending = new Map<number, Promise<Point[]>>();
+type Layer = { points: Point[]; fetched_at: string };
+const pending = new Map<number, Promise<Layer>>();
+async function readCache(type: number): Promise<Layer | undefined> {
+  return (await db("transit_pois?type=eq." + type).catch(() => []))[0];
+}
 async function load(type: number) {
   const cloud = !!process.env.SUPABASE_URL;
-  const old = cloud
-    ? (await db("transit_pois?type=eq." + type).catch(() => []))[0]
-    : null;
-  if (old && Date.now() - Date.parse(old.fetched_at) < 86400000)
-    return old.points;
+  const old = cloud ? await readCache(type) : null;
+  if (old && Date.now() - Date.parse(old.fetched_at) < 86400000) return old;
   try {
     const query =
       "[out:json][timeout:15];(" +
@@ -53,9 +54,9 @@ async function load(type: number) {
         points,
         fetched_at: new Date().toISOString(),
       }).catch(() => console.warn("Cache write failed"));
-    return points;
+    return { points, fetched_at: "" };
   } catch {
-    if (old) return old.points;
+    if (old) return old;
     throw Error();
   }
 }
@@ -69,7 +70,18 @@ export async function GET(req: Request) {
       load(i).finally(() => pending.delete(i)),
     );
   try {
-    return Response.json(await pending.get(i));
+    const layer = await pending.get(i)!;
+    const date =
+      layer.fetched_at &&
+      new Date(layer.fetched_at).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+    return Response.json(layer.points, {
+      headers: date ? { "X-Snapshot": date } : {},
+    });
   } catch {
     const cached = (snapshot as Record<string, Point[]>)[arg];
     if (cached)
