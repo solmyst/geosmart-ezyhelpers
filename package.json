@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tests/*.test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -26,5 +27,8 @@
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
 }

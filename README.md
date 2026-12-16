@@ -21,3 +21,7 @@ Review distribution permissions and dependency updates before publishing. Push s
 Sample records come from the supplied assignment. Map and transit data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The transit extract in app/api/transit/cache.json is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and contains names and coordinates from Overpass (maps.mail.ru mirror, 16 December 2026). Standard OSM raster tiles replace CARTO Light because the latter returned key-required images in testing. Review [tile usage](https://operations.osmfoundation.org/policies/tiles/) before scaling.
 
 OpenAI Codex assisted with extracting seed rows, implementing the map and cache, browser checks and drafting the product notes.
+
+## Repeatable checks
+
+With Google Chrome installed, run `npx playwright install webkit`, start the app, then run `npm test` in another terminal. To test another deployment use `TEST_URL=https://your-host npm test`. Tests exercise 1360 and 375 px layouts, touch selection, keyboard search, proximity, pincode visibility, reset and a simulated transit outage. WebKit emulation does not establish physical iPhone compatibility.
